@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>获取手机型号</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "微软雅黑", sans-serif;
+        }
+        body {
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            font-size: 22px;
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .info-item {
+            margin: 15px 0;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        .info-label {
+            font-weight: bold;
+            color: #555;
+            margin-right: 8px;
+        }
+        .info-value {
+            color: #222;
+            word-break: break-all;
+        }
+        button {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .tip {
+            margin-top: 15px;
+            font-size: 14px;
+            color: #999;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>设备信息检测</h1>
+        <div class="info-item">
+            <span class="info-label">用户代理(User-Agent)：</span>
+            <span class="info-value" id="userAgent">-</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">操作系统：</span>
+            <span class="info-value" id="os">-</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">设备类型：</span>
+            <span class="info-value" id="deviceType">-</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">手机型号：</span>
+            <span class="info-value" id="deviceModel">-</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">屏幕分辨率：</span>
+            <span class="info-value" id="screenSize">-</span>
+        </div>
+        <button onclick="getDeviceInfo()">获取设备信息</button>
+        <p class="tip">提示：部分设备型号可能因浏览器限制无法精准识别</p>
+    </div>
+
+    <script>
+        // 解析User-Agent获取设备信息
+        function parseDeviceInfo() {
+            const ua = navigator.userAgent;
+            let os = "未知";
+            let deviceType = "未知";
+            let deviceModel = "未知";
+
+            // 识别操作系统
+            if (/iPhone/.test(ua)) {
+                os = "iOS";
+                deviceType = "iPhone";
+                // 提取iPhone型号（简化版）
+                const modelMatch = ua.match(/iPhone OS (\d+)_(\d+)/) || 
+                                   ua.match(/iPhone (\d+,\d+)/);
+                if (modelMatch) {
+                    deviceModel = `iPhone (iOS ${modelMatch[1]}.${modelMatch[2] || 0})`;
+                }
+            } else if (/Android/.test(ua)) {
+                os = "Android";
+                // 识别安卓设备类型
+                if (/Mobile/.test(ua)) {
+                    deviceType = "安卓手机";
+                } else {
+                    deviceType = "安卓平板";
+                }
+                // 提取安卓设备型号（尝试从UA中解析）
+                const androidModel = ua.match(/; ([^;]+) Build\//);
+                if (androidModel) {
+                    deviceModel = androidModel[1].trim();
+                } else {
+                    deviceModel = "未知安卓设备";
+                }
+            } else if (/iPad/.test(ua)) {
+                os = "iOS";
+                deviceType = "iPad";
+                deviceModel = "iPad";
+            } else if (/Windows Phone/.test(ua)) {
+                os = "Windows Phone";
+                deviceType = "WP手机";
+                deviceModel = "Windows Phone 设备";
+            } else {
+                deviceType = "非移动设备";
+                os = "PC端系统";
+                deviceModel = "PC设备";
+            }
+
+            return {
+                ua: ua,
+                os: os,
+                deviceType: deviceType,
+                deviceModel: deviceModel,
+                screenSize: `${window.screen.width} x ${window.screen.height}`
+            };
+        }
+
+        // 获取并显示设备信息
+        function getDeviceInfo() {
+            const info = parseDeviceInfo();
+            document.getElementById("userAgent").textContent = info.ua;
+            document.getElementById("os").textContent = info.os;
+            document.getElementById("deviceType").textContent = info.deviceType;
+            document.getElementById("deviceModel").textContent = info.deviceModel;
+            document.getElementById("screenSize").textContent = info.screenSize;
+        }
+
+        // 页面加载时自动获取
+        window.onload = getDeviceInfo;
+    </script>
+</body>
+</html>
